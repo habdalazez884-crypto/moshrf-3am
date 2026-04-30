@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>نموذج ترشيح إداري</title>
+
+<style>
+body {
+    font-family: Arial;
+    direction: rtl;
+    background: #1e1e2f;
+    color: white;
+    padding: 30px;
+}
+
+.container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.card {
+    background: #2f2f3a;
+    padding: 20px;
+    border-radius: 15px;
+}
+
+h2 {
+    margin-bottom: 20px;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 10px;
+    margin: 5px 0 15px;
+    border-radius: 8px;
+    border: none;
+    background: #1e1e2f;
+    color: white;
+}
+
+textarea {
+    height: 80px;
+}
+
+pre {
+    background: #111;
+    padding: 20px;
+    border-radius: 15px;
+    white-space: pre-wrap;
+    min-height: 200px;
+}
+
+button {
+    margin-top: 10px;
+    padding: 10px;
+    width: 100%;
+    border: none;
+    border-radius: 10px;
+    background: #5865F2;
+    color: white;
+    cursor: pointer;
+    font-size: 14px;
+    transition: 0.2s;
+}
+
+button:hover {
+    opacity: 0.85;
+}
+
+.hidden {
+    display: none;
+}
+</style>
+
+</head>
+<body>
+
+<h2>📋 نموذج الترشيح الإداري</h2>
+
+<div class="container">
+
+<!-- الإدخال -->
+<div class="card">
+
+<label>منشن الشخص (ID)</label>
+<input id="id" placeholder="اكتب الايدي">
+
+<label>الربوطات</label>
+<select id="links">
+<option value="لا">لا</option>
+<option value="نعم">نعم</option>
+</select>
+
+<label>السجلات</label>
+<select id="records">
+<option value="لايوجد">لايوجد</option>
+<option value="يوجد">يوجد</option>
+</select>
+
+<label>الخبرة</label>
+<input id="exp" placeholder="مثال: 100">
+
+<label>السجلات الداخلية</label>
+<select id="internal">
+<option value="لايوجد">لايوجد</option>
+<option value="يوجد">يوجد</option>
+</select>
+
+<div id="internalDetails" class="hidden">
+<label>تفاصيل السجلات الداخلية</label>
+<input id="internalText" placeholder="اكتب الحكم">
+</div>
+
+<label>ملاحظات</label>
+<textarea id="notes"></textarea>
+
+</div>
+
+<!-- الناتج -->
+<div class="card">
+<h3>📄 الناتج</h3>
+
+<pre id="output"></pre>
+
+<button onclick="copyText()" id="copyBtn">📋 نسخ</button>
+
+</div>
+
+</div>
+
+<script>
+
+// عناصر الإدخال
+const inputs = document.querySelectorAll("input, textarea");
+const selects = document.querySelectorAll("select");
+
+// تحديث تلقائي
+inputs.forEach(el => el.addEventListener("input", generate));
+selects.forEach(el => el.addEventListener("change", generate));
+
+// إظهار الحقل الإضافي
+document.getElementById("internal").addEventListener("change", () => {
+    const val = document.getElementById("internal").value;
+    document.getElementById("internalDetails")
+        .classList.toggle("hidden", val !== "يوجد");
+});
+
+// إنشاء النص
+function generate() {
+    let id = document.getElementById("id").value.trim();
+    let mention = id ? `<@${id}>` : ".";
+
+    let links = document.getElementById("links").value === "نعم" ? "يوجد" : "لايوجد";
+    let records = document.getElementById("records").value;
+    let exp = document.getElementById("exp").value || "0";
+
+    let internal = document.getElementById("internal").value;
+    let internalText = document.getElementById("internalText").value;
+
+    let internalFinal = internal === "يوجد"
+        ? (internalText || "يوجد سجل بدون تفاصيل")
+        : "لايمتلك سجلات.";
+
+    let notes = document.getElementById("notes").value || "يجب المراجعة من قبل أدمن للإطلاع.";
+
+let text = `\`النموذج المعتمد للترشيح الإداري\`
+
+**منشن للشخص :** ${mention}
+**الربوطات :** ${links}
+**السجلات :** ${records}
+**الخبرة :** ${exp}
+**السجلات الداخلية بالقطاعات :** ${internalFinal}
+
+\`ملاحظات :\` ${notes}`;
+
+    document.getElementById("output").textContent = text;
+}
+
+// زر النسخ
+function copyText() {
+    let text = document.getElementById("output").textContent;
+
+    navigator.clipboard.writeText(text).then(() => {
+        let btn = document.getElementById("copyBtn");
+        btn.textContent = "✅ تم النسخ!";
+
+        setTimeout(() => {
+            btn.textContent = "📋 نسخ";
+        }, 2000);
+    });
+}
+
+// تشغيل أولي
+generate();
+
+</script>
+
+</body>
+</html>
